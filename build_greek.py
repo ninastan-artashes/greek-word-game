@@ -19,18 +19,7 @@ orig_len = len(html)
 
 # ── 1. DATA line: rebuild from greek_data.json with patched meta ──────────
 data = json.load(open(DATA_JSON, encoding='utf-8'))
-data['meta'] = {
-    "source": "OpenSubtitles 2018 Greek frequency counts (hermitdave/FrequencyWords, content/2018/el/el_full.txt), validated against the el_GR hunspell dictionary (LibreOffice, GPL)",
-    "frequency_source": "OpenSubtitles 2018 Greek subtitle corpus word counts",
-    "answer_words": 11636,
-    "dictionary_words": 11733,
-    "impossible_words": 3838,
-    "length_counts": {"4": 2106, "5": 3786, "6": 5744},
-    "tiering": "Frequency-ranked thirds within each word length (Easy/Medium/Hard); non-standard entries (proper nouns, places, brands, transliterated foreign names, misspellings) moved to Impossible",
-    "lengths": [4, 5, 6],
-    "generated": "26 Νοεμβρίου 2026",
-    "lm": "LM answers are drawn from the standard Easy, Medium and Hard words combined"
-}
+# meta is authored by ref/build_corpus.py (computed counts) — keep it as-is
 data_line = 'const DATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';'
 lines = html.split('\n')
 data_idx = [i for i, l in enumerate(lines) if l.startswith('const DATA = {')]
@@ -130,7 +119,7 @@ m = re.search(r'<details class="license-credits">.*?</details>', html, re.DOTALL
 assert m, 'license-credits block not found'
 license_new = '''<details class="license-credits">
       <summary>Αναφορά πηγών και άδεια</summary>
-      <p>Η λίστα λέξεων φτιάχτηκε από δεδομένα συχνοτήτων OpenSubtitles 2018 και επικυρώθηκε με το ελληνικό hunspell λεξικό el_GR του LibreOffice. Κανένα εξωτερικό αρχείο δεν φορτώνεται κατά τη διάρκεια του παιχνιδιού.</p><p>Η κατάταξη σε επίπεδα έγινε με βάση τη συχνότητα εμφάνισης: μέσα σε κάθε μήκος λέξης οι λέξεις χωρίστηκαν σε τρίτα (Εύκολο / Μέτριο / Δύσκολο). Κύρια ονόματα, τοποθεσίες, ξένα μεταγλωττισμένα ονόματα και μη τυπικές μορφές μεταφέρθηκαν στο επίπεδο Αδύνατο — καμία λέξη δεν διαγράφηκε και το ενσωματωμένο λεξικό αποδέχεται ολόκληρη τη λίστα.</p><p>Οι τόνοι και τα διαλυτικά αφαιρέθηκαν κατά την ομαλοποίηση (τελικό σίγμα ς → σ), οπότε η ίδια λέξη γράφεται πάντα με έναν τρόπο κατά το παιχνίδι. Ο σύνδεσμος «Λεξικό» δείχνει την τονισμένη μορφή του λήμματος στο ελληνικό Βικιλεξικό.</p>
+      <p>Η λίστα λέξεων φτιάχτηκε από δεδομένα συχνοτήτων OpenSubtitles 2018 και επικυρώθηκε με το ελληνικό hunspell λεξικό el_GR του LibreOffice. Κανένα εξωτερικό αρχείο δεν φορτώνεται κατά τη διάρκεια του παιχνιδιού.</p><p>Η κατάταξη σε επίπεδα έγινε με βάση τη συχνότητα εμφάνισης: μέσα σε κάθε μήκος λέξης οι λέξεις χωρίστηκαν σε τρίτα (Εύκολο / Μέτριο / Δύσκολο). Κύρια ονόματα, τοποθεσίες, ξένα μεταγλωττισμένα ονόματα και μη τυπικές μορφές μεταφέρθηκαν στο επίπεδο Αδύνατο (οι 1.500 πιο συχνές ανά μήκος κατά συχνότητα· σπανιότερες μη τυπικές αποδόσεις δεν περιλαμβάνονται).</p><p>Οι τόνοι και τα διαλυτικά αφαιρέθηκαν κατά την ομαλοποίηση (τελικό σίγμα ς → σ), οπότε η ίδια λέξη γράφεται πάντα με έναν τρόπο κατά το παιχνίδι. Ο σύνδεσμος «Λεξικό» δείχνει την τονισμένη μορφή του λήμματος στο ελληνικό Βικιλεξικό.</p>
 <pre>Πηγές:
   • Συχνότητες: OpenSubtitles 2018 (hermitdave/FrequencyWords,
     content/2018/el/el_full.txt — 1.488.237 καταχωρίσεις), χρήση με
@@ -142,8 +131,11 @@ license_new = '''<details class="license-credits">
 Επεξεργασία:
   • αφαίρεση τόνων και διαλυτικών (NFD αποσύνθεση)
   • τελικό σίγμα ς → σ
-  • διατήρηση λέξεων 4–6 γραμμάτων με ελληνικά γράμματα
+  • διατήρηση λέξεων 4–6 γραμμάτων με συχνότητα ≥ 10 εμφανίσεις
   • επικύρωση κάθε λέξης με το λεξικό el_GR
+  • μη τυπικά λήμματα (κύρια ονόματα, τοποθεσίες, μεταγλωττισμένα ξένα ονόματα,
+    ορθογραφικά λάθη) μεταφέρονται στο επίπεδο Αδύνατο — έως 1.500 ανά μήκος,
+    κατά συχνότητα· τα υπόλοιπα δεν περιλαμβάνονται
   • κατάταξη ανά συχνότητα σε τρίτα για κάθε μήκος λέξης</pre>
     </details>'''
 html = html[:m.start()] + license_new + html[m.end():]
@@ -292,7 +284,7 @@ function renderCorpusInfo(){
     `Το ενσωματωμένο λεξικό για τον έλεγχο αποδέχεται ${META.dictionary_words.toLocaleString("el-GR")} λέξεις.<br>` +
     `${byH}<br>` +
     `Η λίστα προέρχεται από τις συχνότητες OpenSubtitles 2018 (hermitdave/FrequencyWords, el_full.txt) και επικυρώθηκε με το ελληνικό hunspell λεξικό el_GR του LibreOffice.<br>` +
-    `Μέσα σε κάθε μήκος, οι λέξεις κατατάχθηκαν ανά συχνότητα σε τρίτα (Εύκολο / Μέτριο / Δύσκολο). Τα μη τυπικά λήμματα (κύρια ονόματα, τοποθεσίες, ξένα μεταγλωττισμένα ονόματα, παρετυμολογίες και συχνά ορθογραφικά λάθη) μεταφέρθηκαν στο επίπεδο Αδύνατο — καμία λέξη δεν διαγράφηκε και το λεξικό αποδέχεται ολόκληρη τη λίστα.<br>` +
+    `Μέσα σε κάθε μήκος, οι λέξεις κατατάχθηκαν ανά συχνότητα σε τρίτα (Εύκολο / Μέτριο / Δύσκολο). Τα μη τυπικά λήμματα (κύρια ονόματα, τοποθεσίες, ξένα μεταγλωττισμένα ονόματα, παρετυμολογίες και συχνά ορθογραφικά λάθη) μεταφέρθηκαν στο επίπεδο Αδύνατο (οι 1.500 πιο συχνές ανά μήκος κατά συχνότητα· σπανιότερες μη τυπικές αποδόσεις δεν περιλαμβάνονται).<br>` +
     `Αφαίρεση τόνων και διαλυτικών, τελικό σίγμα ς → σ. Ο σύνδεσμος «Λεξικό» δείχνει την τονισμένη μορφή του λήμματος.<br>` +
     `Λίστα λέξεων: <a href="https://github.com/LibreOffice/dictionaries/tree/master/el_GR" target="_blank" rel="noopener">el_GR hunspell (LibreOffice)</a>, άδεια GPL. Συχνότητες: <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (OpenSubtitles 2018).<br>` +
     `Εντοπίστηκαν ${(META.impossible_words || 0).toLocaleString("el-GR")} μη τυπικά λήμματα, μεταφερμένα στο Αδύνατο.<br>` +
