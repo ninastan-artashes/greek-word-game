@@ -74,9 +74,9 @@ repls = [
     ('<div class="ex"><i class="c">C</i><i class="p">R</i><i class="a">T</i><i class="a">E</i></div>',
      '<div class="ex"><i class="c">Σ</i><i class="p">Η</i><i class="a">Μ</i><i class="a">Α</i></div>'),
     ('<li data-i18n="ruleCorrect">Burgundy: the letter is correct and in the right place.</li>',
-     '<li data-i18n="ruleCorrect">Μπορντό: το γράμμα είναι σωστό και στη σωστή θέση.</li>'),
+     '<li data-i18n="ruleCorrect">Σκοτεινό μωβ: το γράμμα είναι σωστό και στη σωστή θέση.</li>'),
     ('<li data-i18n="rulePresent">Rose: the letter is in the word, but in a different place.</li>',
-     '<li data-i18n="rulePresent">Ροζ: το γράμμα υπάρχει στη λέξη, αλλά σε άλλη θέση.</li>'),
+     '<li data-i18n="rulePresent">Ανοιχτό μωβ: το γράμμα υπάρχει στη λέξη, αλλά σε άλλη θέση.</li>'),
     ('<li data-i18n="ruleAbsent">Gray: the letter is not in the word.</li>',
      '<li data-i18n="ruleAbsent">Γκρι: το γράμμα δεν υπάρχει στη λέξη.</li>'),
     ('<li data-i18n="ruleRepeat">Repeated letters are scored one at a time.</li>',
@@ -235,8 +235,8 @@ i18n_new = '''const I18N = {
     hintDone:"Η σημερινή λέξη τελείωσε — πήγαινε σε Εξάσκηση για άλλη",
     howToPlay:"Πώς παίζεται",
     rulesIntro:"Μαντέψτε την κρυφή ελληνική λέξη σε έξι προσπάθειες. Κάθε προσπάθεια πρέπει να είναι έγκυρη λέξη του επιλεγμένου μήκους.",
-    ruleCorrect:"Μπορντό: το γράμμα είναι σωστό και στη σωστή θέση.",
-    rulePresent:"Ροζ: το γράμμα υπάρχει στη λέξη, αλλά σε άλλη θέση.",
+    ruleCorrect:"Σκοτεινό μωβ: το γράμμα είναι σωστό και στη σωστή θέση.",
+    rulePresent:"Ανοιχτό μωβ: το γράμμα υπάρχει στη λέξη, αλλά σε άλλη θέση.",
     ruleAbsent:"Γκρι: το γράμμα δεν υπάρχει στη λέξη.",
     ruleRepeat:"Τα επαναλαμβανόμενα γράμματα βαθμολογούνται ένα-ένα.",
     tierExplain:"Κάθε μήκος λέξης χωρίζεται σε Εύκολο, Μέτριο, Δύσκολο και Αδύνατο επίπεδο ανάλογα με τη συχνότητα. Το LM (learner's mode, λειτουργία μαθητή) αντλεί τις λέξεις από τις κανονικές Εύκολες, Μέτριες και Δύσκολες μαζί.",
@@ -301,7 +301,20 @@ html = rep(html, 'window.ENGLISHWORDGAME', 'window.GREEKWORDGAME', label='debug 
 html = rep(html, '/^[a-z]$/i.test(e.key)', '/^[\\u0370-\\u03FF]$/.test(e.key)', count=1, label='keydown regex')
 html = rep(html, 'englishwordgame:story', 'greekwordgame:story', label='story storage comment')
 
-# ── 11. final sanity checks ────────────────────────────────────────────────
+# ── 11. theme: burgundy -> dark purple / light purple ───────────────────────
+# The English reference still ships the burgundy palette; the Greek build
+# re-themes it to dark purple (accent/correct) + light purple (present).
+html = rep(html, '<meta name="theme-color" content="#8c2f39">', '<meta name="theme-color" content="#521a70">', label='theme-color meta')
+html = rep(html, '<meta name="msapplication-TileColor" content="#8c2f39">', '<meta name="msapplication-TileColor" content="#521a70">', label='TileColor meta')
+html = rep(html, 'claret accent', 'dark-purple accent', label='accent comment')
+html = rep(html, '--accent:#8c2f39;', '--accent:#521a70;', label='accent light')
+html = rep(html, '--correct:#8e293b;', '--correct:#451661;', count=2, label='correct')
+html = rep(html, '--present:#c58a83;', '--present:#c292e8;', count=2, label='present')
+html = rep(html, '--accent:#c4676d;', '--accent:#b278dc;', label='accent dark')
+html = rep(html, '🟥', '🟪', label='share correct emoji')
+html = rep(html, '🟧', '🟣', label='share present emoji')
+
+# ── 12. final sanity checks ────────────────────────────────────────────────
 for bad in ['englishwordgame', 'ENGLISH WORD GAME', 'ENGLISHWORDGAME', 'SCOWL', 'wordfreq',
             'cdn-cgi', 'en.wiktionary', 'CF$cv', 'challenge-platform', 'Wordplay — English']:
     if bad.lower() in html.lower():

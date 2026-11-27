@@ -7,13 +7,13 @@
 <meta name="color-scheme" content="dark light">
 <title>Λεξοπαιχνίδι · Ελληνικό παιχνίδι λέξεων</title>
 <!-- ── favicon ─────────────────────────────────────────────────── -->
-<!-- The same emblem as the source artwork, with the Ελληνικά wordmark. -->
+<!-- Santorini emblem artwork, recoloured to the dark-purple theme. -->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="shortcut icon" href="favicon.ico">
-<meta name="theme-color" content="#8c2f39">
-<meta name="msapplication-TileColor" content="#8c2f39">
+<meta name="theme-color" content="#521a70">
+<meta name="msapplication-TileColor" content="#521a70">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- ── styles ──────────────────────────────────────────────────── -->
 <style>
@@ -26,7 +26,7 @@
 
 /* ── design tokens ────────────────────────────────────────────────── */
 :root{
-  /* light (default) — warm ivory paper, ink type, claret accent */
+  /* light (default) — warm ivory paper, ink type, dark-purple accent */
   --bg:#f4f1ea;                 /* page */
   --surface:#fffefb;            /* panels */
   --surface-2:#ede9e0;          /* pressed / inactive controls */
@@ -34,11 +34,11 @@
   --muted:#6f6a61;
   --line:#e2dcd0;               /* hairlines */
   --line-strong:#cfc8b9;        /* tile outlines */
-  --accent:#8c2f39;             /* one accent, used sparingly */
+  --accent:#521a70;             /* one accent, used sparingly */
   --accent-ink:#ffffff;
 
-  --correct:#8e293b;            /* feedback is the only other colour */
-  --present:#c58a83;
+  --correct:#451661;            /* feedback is the only other colour */
+  --present:#c292e8;
   --present-ink:#191714;        /* ink that sits on the present tile */
   --absent:#ddd8ce;
 
@@ -62,11 +62,11 @@ html[data-theme="dark"]{
   --muted:#9b958b;
   --line:#302d29;
   --line-strong:#43403a;
-  --accent:#c4676d;
+  --accent:#b278dc;
   --accent-ink:#161514;
 
-  --correct:#8e293b;
-  --present:#c58a83;
+  --correct:#451661;
+  --present:#c292e8;
   --present-ink:#161514;
   --absent:#393632;
 }
@@ -794,8 +794,8 @@ button{touch-action:manipulation}
     <p data-i18n="rulesIntro">Μαντέψτε την κρυφή ελληνική λέξη σε έξι προσπάθειες. Κάθε προσπάθεια πρέπει να είναι έγκυρη λέξη του επιλεγμένου μήκους.</p>
     <div class="ex"><i class="c">Σ</i><i class="p">Η</i><i class="a">Μ</i><i class="a">Α</i></div>
     <ul style="margin:0; padding-left:18px">
-      <li data-i18n="ruleCorrect">Μπορντό: το γράμμα είναι σωστό και στη σωστή θέση.</li>
-      <li data-i18n="rulePresent">Ροζ: το γράμμα υπάρχει στη λέξη, αλλά σε άλλη θέση.</li>
+      <li data-i18n="ruleCorrect">Σκοτεινό μωβ: το γράμμα είναι σωστό και στη σωστή θέση.</li>
+      <li data-i18n="rulePresent">Ανοιχτό μωβ: το γράμμα υπάρχει στη λέξη, αλλά σε άλλη θέση.</li>
       <li data-i18n="ruleAbsent">Γκρι: το γράμμα δεν υπάρχει στη λέξη.</li>
       <li data-i18n="ruleRepeat">Τα επαναλαμβανόμενα γράμματα βαθμολογούνται ένα-ένα.</li>
     </ul>
@@ -965,8 +965,8 @@ const I18N = {
     hintDone:"Η σημερινή λέξη τελείωσε — πήγαινε σε Εξάσκηση για άλλη",
     howToPlay:"Πώς παίζεται",
     rulesIntro:"Μαντέψτε την κρυφή ελληνική λέξη σε έξι προσπάθειες. Κάθε προσπάθεια πρέπει να είναι έγκυρη λέξη του επιλεγμένου μήκους.",
-    ruleCorrect:"Μπορντό: το γράμμα είναι σωστό και στη σωστή θέση.",
-    rulePresent:"Ροζ: το γράμμα υπάρχει στη λέξη, αλλά σε άλλη θέση.",
+    ruleCorrect:"Σκοτεινό μωβ: το γράμμα είναι σωστό και στη σωστή θέση.",
+    rulePresent:"Ανοιχτό μωβ: το γράμμα υπάρχει στη λέξη, αλλά σε άλλη θέση.",
     ruleAbsent:"Γκρι: το γράμμα δεν υπάρχει στη λέξη.",
     ruleRepeat:"Τα επαναλαμβανόμενα γράμματα βαθμολογούνται ένα-ένα.",
     tierExplain:"Κάθε μήκος λέξης χωρίζεται σε Εύκολο, Μέτριο, Δύσκολο και Αδύνατο επίπεδο ανάλογα με τη συχνότητα. Το LM (learner's mode, λειτουργία μαθητή) αντλεί τις λέξεις από τις κανονικές Εύκολες, Μέτριες και Δύσκολες μαζί.",
@@ -1448,7 +1448,7 @@ function showResult(withModal){
   if (withModal) openModal("#scrimResult");
 }
 function shareText(){
-  const grid = S.guesses.map(g => g.eval.map(v => v === "correct" ? "🟥" : v === "present" ? "🟧" : "⬛").join("")).join("\n");
+  const grid = S.guesses.map(g => g.eval.map(v => v === "correct" ? "🟪" : v === "present" ? "🟣" : "⬛").join("")).join("\n");
   const head = `${t("shareTitle")} · ${cfg.len} ${t("letters")} · ${TIER_LABEL()[cfg.tier]}` +
     (cfg.mode === "daily" ? ` · #${puzzleNo()}` : "");
   return head + "\n" + grid + "\n" + location.href;
@@ -1683,5 +1683,6 @@ window.GREEKWORDGAME = { S, cfg, POOLS, META, addLetter, backspace, submit, newG
 
 </script>
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60871027f368d2e',t:'MTc5NTY5MTM3MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60871027f368d2e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a61003bd1efafc9c',t:'MTc5NTc3MDc4Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a61003bd1efafc9c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
